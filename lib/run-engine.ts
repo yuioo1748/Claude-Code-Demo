@@ -131,19 +131,26 @@ function tool(
  * 4. Approval Gate 建立 critical 核准
  * 5. 任務進入 awaiting_approval；待人類 approve 才會 completed
  */
-async function runAddwii5(task: Task): Promise<void> {
+async function runAddwii5(
+  task: Task,
+  override?: { csvText?: string },
+): Promise<void> {
   const taskId = task.id;
   updateTask(taskId, { status: 'running', startedAt: nowIso() });
 
-  // 以假資料模擬一份 Field Trial CSV（包含 PII）
-  const sampleRows = [
+  // 以假資料模擬一份 Field Trial CSV（包含 PII），可由 UI 覆寫
+  const DEFAULT_ROWS = [
     '陳雅婷,0912-345-678,yating.chen@example.com,台北市大安區忠孝東路四段100號',
     '林建宏,0933-777-888,jianhong.lin@example.com,新北市板橋區文化路一段25號',
     '黃志明,0922-111-222,zm.huang@demo.com,台中市西區英才路200號',
     '張美玲,0911-222-333,meiling.zhang@ex.org,高雄市前鎮區中山二路30號',
     '王大明,0955-666-999,daming.wang@sample.net,桃園市中壢區中北路50號',
   ];
-  const csvText = sampleRows.join('\n');
+  const csvText =
+    override?.csvText && override.csvText.trim().length > 0
+      ? override.csvText
+      : DEFAULT_ROWS.join('\n');
+  const sampleRows = csvText.split('\n').filter((s) => s.trim().length > 0);
 
   await runStep(
     taskId,
@@ -315,7 +322,7 @@ async function runAddwii5(task: Task): Promise<void> {
  * 4. Claude 生成「文字部分」的提案（抬頭、敘述），但絕不碰數字
  * 5. Approval Gate critical
  */
-async function runMicrojetC(task: Task): Promise<void> {
+async function runMicrojetC(task: Task, override?: Partial<ProposalInput>): Promise<void> {
   const taskId = task.id;
   updateTask(taskId, { status: 'running', startedAt: nowIso() });
 
@@ -328,6 +335,7 @@ async function runMicrojetC(task: Task): Promise<void> {
     inkUsagePerMonth: 2,
     annualMaintenanceTWD: 36000,
     tcoYears: 3,
+    ...override,
   };
 
   await runStep(
@@ -446,7 +454,8 @@ async function runMicrojetC(task: Task): Promise<void> {
           '4. 每段 60~100 字，合計不超過 300 字。',
         ].join('\n'),
         user: `客戶：microjet × A 公司\n產品：MJ-3200 多功能事務機\n\n以下是會計部已驗算過的數字（直接引用即可，勿改動）：\n${JSON.stringify(numbers, null, 2)}\n\n請產出 3 段提案敘述。`,
-        maxTokens: 800,
+        maxTokens: 2048,
+        thinking: true, // 提案說服力攸關必死條款 #2，啟用 adaptive thinking
         fallback: [
           '【方案亮點】MJ-3200 以高穩定度列印設計，搭配本批 15 台組合採購與 12% 合約折扣，最適合中型辦公室列印/掃描/影印整合需求。',
           '【成本結構】未稅 ' +
@@ -560,7 +569,15 @@ async function runGeneric(task: Task): Promise<void> {
 /**
  * 啟動任務。立刻回傳；背景非同步執行。
  */
-export function startTaskRun(taskId: string): { ok: boolean; message: string } {
+export interface StartTaskOverrides {
+  microjetC?: Partial<ProposalInput>;
+  addwii5?: { csvText?: string };
+}
+
+export function startTaskRun(
+  taskId: string,
+  overrides?: StartTaskOverrides,
+): { ok: boolean; message: string } {
   const task = getTask(taskId);
   if (!task) return { ok: false, message: 'task not found' };
   // 允許從任何狀態重啟：清掉舊的 workflow + 此 task 的所有待核准項目
@@ -593,7 +610,7 @@ export function startTaskRun(taskId: string): { ok: boolean; message: string } {
           await runAddwii4(fresh);
           break;
         case 'addwii-5':
-          await runAddwii5(fresh);
+          await runAddwii5(fresh, overrides?.addwii5);
           break;
         case 'microjet-A':
           await runMicrojetA(fresh);
@@ -602,7 +619,7 @@ export function startTaskRun(taskId: string): { ok: boolean; message: string } {
           await runMicrojetB(fresh);
           break;
         case 'microjet-C':
-          await runMicrojetC(fresh);
+          await runMicrojetC(fresh, overrides?.microjetC);
           break;
         case 'microjet-D':
           await runMicrojetD(fresh);

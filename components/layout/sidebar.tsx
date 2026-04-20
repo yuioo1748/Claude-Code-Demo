@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { SYSTEM_STATUS } from '@/lib/mock-data';
 import { ColdHotIndicator } from '@/components/cold-hot-indicator';
+import { ClaudeStatusBadge } from '@/components/claude-status-badge';
+import { SupabaseStatusBadge } from '@/components/supabase-status-badge';
 
 const NAV = [
   { href: '/dashboard', label: '主控台', icon: LayoutDashboard },
@@ -65,6 +67,8 @@ export function Sidebar() {
 
       {/* 系統狀態底部 */}
       <div className="border-t border-zinc-800 p-4 space-y-3">
+        <ClaudeStatusBadge />
+        <SupabaseStatusBadge />
         <ColdHotIndicator />
         <div className="pt-3 border-t border-zinc-800/60 space-y-1.5 font-mono text-[11px]">
           <div className="flex items-center justify-between text-zinc-500">

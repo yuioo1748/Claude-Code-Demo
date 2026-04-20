@@ -1,8 +1,18 @@
 import { Coins, TrendingDown } from 'lucide-react';
 import { SYSTEM_STATUS } from '@/lib/mock-data';
 
-export function CostMeter() {
-  const { totalTokens, estimatedCost, offlineSaved } = SYSTEM_STATUS;
+export function CostMeter({
+  totalTokens,
+  estimatedCost,
+  offlineSaved,
+}: {
+  totalTokens?: number;
+  estimatedCost?: number;
+  offlineSaved?: number;
+}) {
+  const tokens = totalTokens ?? SYSTEM_STATUS.totalTokens;
+  const cost = estimatedCost ?? +(tokens / 1_000_000 * 5).toFixed(2);
+  const saved = offlineSaved ?? SYSTEM_STATUS.offlineSaved;
   return (
     <section className="rounded-lg border border-zinc-800 bg-zinc-900/30 p-4">
       <div className="flex items-center justify-between mb-3">
@@ -16,17 +26,17 @@ export function CostMeter() {
           <div className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">
             Tokens
           </div>
-          <div className="text-xl font-semibold text-zinc-100 font-mono">
-            {totalTokens.toLocaleString()}
+          <div className="text-xl font-semibold text-zinc-100 font-mono tabular-nums">
+            {tokens.toLocaleString()}
           </div>
-          <div className="text-[10px] text-zinc-500">across 8 tasks</div>
+          <div className="text-[10px] text-zinc-500">across tasks</div>
         </div>
         <div>
           <div className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">
             成本
           </div>
-          <div className="text-xl font-semibold text-zinc-100 font-mono">
-            ${estimatedCost.toFixed(2)}
+          <div className="text-xl font-semibold text-zinc-100 font-mono tabular-nums">
+            ${cost.toFixed(2)}
           </div>
           <div className="text-[10px] text-zinc-500">estimated</div>
         </div>
@@ -35,8 +45,8 @@ export function CostMeter() {
             <TrendingDown className="w-2.5 h-2.5 text-emerald-400" />
             離線省下
           </div>
-          <div className="text-xl font-semibold text-emerald-400 font-mono">
-            ${offlineSaved.toFixed(2)}
+          <div className="text-xl font-semibold text-emerald-400 font-mono tabular-nums">
+            ${saved.toFixed(2)}
           </div>
           <div className="text-[10px] text-zinc-500">via Ollama</div>
         </div>

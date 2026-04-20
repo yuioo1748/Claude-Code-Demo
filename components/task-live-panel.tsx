@@ -6,6 +6,8 @@ import type { Task, ToolCall } from '@/lib/types';
 import { TaskWorkflowDiagram } from './task-workflow-node';
 import { ToolCallLog } from './tool-call-log';
 import { ScenarioResultRenderer } from './scenario-results';
+import { MicrojetCForm } from './scenario-forms/microjet-C-form';
+import { Addwii5Form } from './scenario-forms/addwii-5-form';
 import { cn } from '@/lib/utils';
 
 interface LiveState {
@@ -77,27 +79,43 @@ export function TaskLivePanel({ taskId }: { taskId: string }) {
     failed: XCircle,
   }[status];
 
+  const isMicrojetC = task?.scenarioId === 'microjet-C';
+  const isAddwii5 = task?.scenarioId === 'addwii-5';
+  const hasCustomForm = isMicrojetC || isAddwii5;
+
   return (
     <div className="space-y-3">
+      {/* microjet-C 互動式參數表單 */}
+      {isMicrojetC && <MicrojetCForm taskId={taskId} />}
+      {/* addwii-5 CSV 上傳表單 */}
+      {isAddwii5 && <Addwii5Form taskId={taskId} />}
+
       {/* Run 控制列 */}
       <section className="rounded-lg border border-zinc-800 bg-zinc-900/40 px-4 py-3 flex items-center gap-3">
-        <button
-          onClick={onRun}
-          disabled={!canRun || running}
-          className={cn(
-            'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold',
-            'bg-gradient-to-br from-violet-500 to-blue-500 text-white',
-            'hover:from-violet-400 hover:to-blue-400 transition-colors',
-            'disabled:opacity-40 disabled:cursor-not-allowed',
-          )}
-        >
-          {running || status === 'running' ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Play className="w-4 h-4" />
-          )}
-          {status === 'running' ? '執行中…' : 'Run Agent Workflow'}
-        </button>
+        {!hasCustomForm && (
+          <button
+            onClick={onRun}
+            disabled={!canRun || running}
+            className={cn(
+              'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold',
+              'bg-gradient-to-br from-violet-500 to-blue-500 text-white',
+              'hover:from-violet-400 hover:to-blue-400 transition-colors',
+              'disabled:opacity-40 disabled:cursor-not-allowed',
+            )}
+          >
+            {running || status === 'running' ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Play className="w-4 h-4" />
+            )}
+            {status === 'running' ? '執行中…' : 'Run Agent Workflow'}
+          </button>
+        )}
+        {hasCustomForm && (
+          <span className="text-[11px] font-mono text-zinc-500">
+            ↑ 改參數即時預覽 · 按上方 Run 送 Agent
+          </span>
+        )}
 
         <div
           className={cn(

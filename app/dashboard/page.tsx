@@ -1,22 +1,24 @@
 import { Header } from '@/components/layout/header';
-import { AgentGrid } from '@/components/agent-grid';
-import { TaskTimeline } from '@/components/task-timeline';
-import { ApprovalPanel } from '@/components/approval-panel';
-import { ToolCallLog } from '@/components/tool-call-log';
-import { CostMeter } from '@/components/cost-meter';
+import { LiveDashboard } from '@/components/live-dashboard';
 import {
   listTasks,
   listApprovals,
   listToolCalls,
+  getTotalTokensUsed,
 } from '@/lib/store';
 import { AlertTriangle } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
 export default function DashboardPage() {
-  const tasks = listTasks();
-  const approvals = listApprovals();
-  const toolCalls = listToolCalls();
+  const initial = {
+    tasks: listTasks(),
+    approvals: listApprovals(),
+    toolCalls: listToolCalls().slice(-40),
+    totalTokens: getTotalTokensUsed(),
+    now: new Date().toISOString(),
+  };
+
   return (
     <>
       <Header
@@ -40,28 +42,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Agent 網格 */}
-        <AgentGrid />
-
-        {/* 任務流 + 核准佇列 */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 min-h-[480px]">
-          <div className="lg:col-span-3 min-h-[420px]">
-            <TaskTimeline tasks={tasks} />
-          </div>
-          <div className="lg:col-span-2 min-h-[420px]">
-            <ApprovalPanel approvals={approvals} compact />
-          </div>
-        </div>
-
-        {/* Tool-call log + cost meter */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 min-h-[320px]">
-          <div className="lg:col-span-3 min-h-[320px]">
-            <ToolCallLog calls={toolCalls.slice(-40)} />
-          </div>
-          <div className="lg:col-span-1">
-            <CostMeter />
-          </div>
-        </div>
+        <LiveDashboard initial={initial} />
       </main>
     </>
   );

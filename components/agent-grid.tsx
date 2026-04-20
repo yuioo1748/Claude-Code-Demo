@@ -1,13 +1,15 @@
-import { AGENTS } from '@/lib/mock-data';
+import { AGENTS } from '@/lib/agents';
+import type { Agent } from '@/lib/types';
 import { AgentCard } from './agent-card';
 
-export function AgentGrid() {
+export function AgentGrid({ agents }: { agents?: Agent[] }) {
+  const list = agents ?? AGENTS;
   return (
     <section className="rounded-lg border border-zinc-800 bg-zinc-900/30">
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-zinc-800">
         <div>
           <h2 className="text-xs font-semibold text-zinc-300 tracking-wider uppercase">
-            Agent 艦隊 · 7 agents
+            Agent 艦隊 · {list.length} agents
           </h2>
           <div className="text-[10px] text-zinc-500 font-mono">
             orchestrator → specialists → approval gate
@@ -29,7 +31,7 @@ export function AgentGrid() {
         </div>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 p-3">
-        {AGENTS.map((a) => (
+        {list.map((a) => (
           <AgentCard key={a.id} agent={a} />
         ))}
       </div>

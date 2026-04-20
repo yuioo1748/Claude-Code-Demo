@@ -40,7 +40,9 @@ const NEG = [
   '慢',
   '不能用',
 ];
-const POS = ['讚', '喜歡', '推薦', '好', '棒', '滿意', '方便', '貼心', '速度快', '靜音'];
+const POS = ['讚', '喜歡', '推薦', '很好', '真好', '超棒', '超讚', '滿意', '方便', '貼心', '速度快', '靜音'];
+// 詢問型句式：命中且無強負面 → 強制 neutral（「還好」「請問」「怎麼」類）
+const INQUIRY = ['請問', '想問', '想請問', '怎麼', '如何', '多久', '是否', '哪裡', '能否', '可以嗎', '查詢', '保固期', '還好'];
 const HIGH_URG = ['小孩', '嬰兒', '孕婦', '老人', '晚上', '立刻', '馬上', '緊急', '冒煙', '起火', '漏電', '健康'];
 const MED_URG = ['盡快', '希望', '建議', '想問', '保固', '維修'];
 
@@ -55,6 +57,7 @@ export function classifyByRules(text: string): SentimentResult {
 
   const negHits = hit(NEG);
   const posHits = hit(POS);
+  const inquiryHits = hit(INQUIRY);
   const highHits = hit(HIGH_URG);
   const medHits = hit(MED_URG);
   const techHits = hit(TECH);
@@ -63,13 +66,24 @@ export function classifyByRules(text: string): SentimentResult {
   const legalHits = hit(LEGAL);
 
   let sentiment: Sentiment = 'neutral';
-  if (negHits.length > posHits.length && negHits.length > 0) sentiment = 'negative';
-  else if (posHits.length > negHits.length && posHits.length > 0) sentiment = 'positive';
+  // 詢問句式優先判為中性（除非同時有強烈負面訊號）
+  if (inquiryHits.length > 0 && negHits.length === 0) {
+    sentiment = 'neutral';
+  } else if (negHits.length > posHits.length && negHits.length > 0) {
+    sentiment = 'negative';
+  } else if (posHits.length > negHits.length && posHits.length > 0) {
+    sentiment = 'positive';
+  }
 
   let urgency: Urgency = 'low';
   if (legalHits.length > 0 || (highHits.length >= 1 && negHits.length >= 1))
     urgency = 'high';
-  else if (sentiment === 'negative' || medHits.length > 0) urgency = 'medium';
+  else if (
+    sentiment === 'negative' ||
+    medHits.length > 0 ||
+    (sentiment === 'neutral' && inquiryHits.length > 0)
+  )
+    urgency = 'medium';
 
   let route: Route = 'customer_service';
   if (legalHits.length > 0) route = 'legal';
@@ -87,6 +101,8 @@ export function classifyByRules(text: string): SentimentResult {
   if (highHits.length) reasons.push(`高急迫關鍵字：${highHits.slice(0, 3).join('、')}`);
   if (techHits.length && route === 'technical')
     reasons.push(`技術問題：${techHits.slice(0, 3).join('、')}`);
+  if (inquiryHits.length)
+    reasons.push(`詢問句式：${inquiryHits.slice(0, 3).join('、')}`);
   if (legalHits.length) reasons.push(`法遵風險：${legalHits.slice(0, 3).join('、')}`);
 
   return { sentiment, urgency, route, confidence, reasons };

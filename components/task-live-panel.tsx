@@ -5,6 +5,7 @@ import { Play, Loader2, CheckCircle2, AlertOctagon, XCircle } from 'lucide-react
 import type { Task, ToolCall } from '@/lib/types';
 import { TaskWorkflowDiagram } from './task-workflow-node';
 import { ToolCallLog } from './tool-call-log';
+import { ScenarioResultRenderer } from './scenario-results';
 import { cn } from '@/lib/utils';
 
 interface LiveState {
@@ -152,21 +153,13 @@ export function TaskLivePanel({ taskId }: { taskId: string }) {
         <ToolCallLog calls={state.toolCalls} />
       </div>
 
-      {/* 結果預覽 */}
-      {task?.result ? <ResultPanel result={task.result} /> : null}
+      {/* 結果預覽 — 依 scenarioId 派發結構化 renderer */}
+      {task?.result ? (
+        <ScenarioResultRenderer
+          scenarioId={task.scenarioId}
+          result={task.result}
+        />
+      ) : null}
     </div>
-  );
-}
-
-function ResultPanel({ result }: { result: unknown }) {
-  return (
-    <section className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4">
-      <h2 className="text-xs font-semibold text-emerald-300 tracking-wider uppercase mb-2">
-        執行結果
-      </h2>
-      <pre className="text-[11px] font-mono text-zinc-300 whitespace-pre-wrap overflow-x-auto">
-        {JSON.stringify(result, null, 2)}
-      </pre>
-    </section>
   );
 }

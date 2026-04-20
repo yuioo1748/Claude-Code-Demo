@@ -14,6 +14,7 @@ import {
   appendWorkflowNode,
   getApproval,
   getTask,
+  listApprovals,
   removeApproval,
   updateTask,
   updateWorkflowNode,
@@ -562,16 +563,17 @@ async function runGeneric(task: Task): Promise<void> {
 export function startTaskRun(taskId: string): { ok: boolean; message: string } {
   const task = getTask(taskId);
   if (!task) return { ok: false, message: 'task not found' };
-  if (task.status === 'running') return { ok: false, message: 'already running' };
-  if (task.status === 'awaiting_approval')
-    return { ok: false, message: 'awaiting human approval' };
-
-  // 清掉舊的 workflow，重跑
+  // 允許從任何狀態重啟：清掉舊的 workflow + 此 task 的所有待核准項目
+  // （避免被 seeded「running」狀態卡住；UI 端以 disabled 按鈕防連點）
+  for (const a of listApprovals().filter((a) => a.taskId === taskId)) {
+    removeApproval(a.id);
+  }
   updateTask(taskId, {
     status: 'pending',
     workflow: [],
     completedAt: undefined,
     result: undefined,
+    approvalReason: undefined,
   });
 
   (async () => {

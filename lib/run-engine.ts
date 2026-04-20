@@ -38,6 +38,11 @@ import {
   runMicrojetB,
   runMicrojetD,
   runMicrojetE,
+  type Addwii1Override,
+  type Addwii3Override,
+  type Addwii4Override,
+  type MicrojetAOverride,
+  type MicrojetEOverride,
 } from './run-handlers';
 
 const uid = (p: string) =>
@@ -572,6 +577,11 @@ async function runGeneric(task: Task): Promise<void> {
 export interface StartTaskOverrides {
   microjetC?: Partial<ProposalInput>;
   addwii5?: { csvText?: string };
+  addwii1?: Addwii1Override;
+  addwii3?: Addwii3Override;
+  addwii4?: Addwii4Override;
+  microjetA?: MicrojetAOverride;
+  microjetE?: MicrojetEOverride;
 }
 
 export function startTaskRun(
@@ -598,22 +608,22 @@ export function startTaskRun(
       const fresh = getTask(taskId)!;
       switch (task.scenarioId) {
         case 'addwii-1':
-          await runAddwii1(fresh);
+          await runAddwii1(fresh, overrides?.addwii1);
           break;
         case 'addwii-2':
           await runAddwii2(fresh);
           break;
         case 'addwii-3':
-          await runAddwii3(fresh);
+          await runAddwii3(fresh, overrides?.addwii3);
           break;
         case 'addwii-4':
-          await runAddwii4(fresh);
+          await runAddwii4(fresh, overrides?.addwii4);
           break;
         case 'addwii-5':
           await runAddwii5(fresh, overrides?.addwii5);
           break;
         case 'microjet-A':
-          await runMicrojetA(fresh);
+          await runMicrojetA(fresh, overrides?.microjetA);
           break;
         case 'microjet-B':
           await runMicrojetB(fresh);
@@ -625,7 +635,7 @@ export function startTaskRun(
           await runMicrojetD(fresh);
           break;
         case 'microjet-E':
-          await runMicrojetE(fresh);
+          await runMicrojetE(fresh, overrides?.microjetE);
           break;
         default:
           await runGeneric(fresh);

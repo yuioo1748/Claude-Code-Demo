@@ -8,6 +8,11 @@ import { ToolCallLog } from './tool-call-log';
 import { ScenarioResultRenderer } from './scenario-results';
 import { MicrojetCForm } from './scenario-forms/microjet-C-form';
 import { Addwii5Form } from './scenario-forms/addwii-5-form';
+import { Addwii1Form } from './scenario-forms/addwii-1-form';
+import { Addwii3Form } from './scenario-forms/addwii-3-form';
+import { Addwii4Form } from './scenario-forms/addwii-4-form';
+import { MicrojetAForm } from './scenario-forms/microjet-A-form';
+import { MicrojetEForm } from './scenario-forms/microjet-E-form';
 import { cn } from '@/lib/utils';
 
 interface LiveState {
@@ -79,16 +84,32 @@ export function TaskLivePanel({ taskId }: { taskId: string }) {
     failed: XCircle,
   }[status];
 
-  const isMicrojetC = task?.scenarioId === 'microjet-C';
-  const isAddwii5 = task?.scenarioId === 'addwii-5';
-  const hasCustomForm = isMicrojetC || isAddwii5;
+  const scenario = task?.scenarioId;
+  const isAddwii1 = scenario === 'addwii-1';
+  const isAddwii3 = scenario === 'addwii-3';
+  const isAddwii4 = scenario === 'addwii-4';
+  const isAddwii5 = scenario === 'addwii-5';
+  const isMicrojetA = scenario === 'microjet-A';
+  const isMicrojetC = scenario === 'microjet-C';
+  const isMicrojetE = scenario === 'microjet-E';
+  const hasCustomForm =
+    isAddwii1 ||
+    isAddwii3 ||
+    isAddwii4 ||
+    isAddwii5 ||
+    isMicrojetA ||
+    isMicrojetC ||
+    isMicrojetE;
 
   return (
     <div className="space-y-3">
-      {/* microjet-C 互動式參數表單 */}
-      {isMicrojetC && <MicrojetCForm taskId={taskId} />}
-      {/* addwii-5 CSV 上傳表單 */}
+      {isAddwii1 && <Addwii1Form taskId={taskId} />}
+      {isAddwii3 && <Addwii3Form taskId={taskId} />}
+      {isAddwii4 && <Addwii4Form taskId={taskId} />}
       {isAddwii5 && <Addwii5Form taskId={taskId} />}
+      {isMicrojetA && <MicrojetAForm taskId={taskId} />}
+      {isMicrojetC && <MicrojetCForm taskId={taskId} />}
+      {isMicrojetE && <MicrojetEForm taskId={taskId} />}
 
       {/* Run 控制列 */}
       <section className="rounded-lg border border-zinc-800 bg-zinc-900/40 px-4 py-3 flex items-center gap-3">

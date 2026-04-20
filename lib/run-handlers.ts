@@ -86,10 +86,25 @@ function tool(
 // ============================================
 // addwii #1 — 產品知識 AI 化
 // ============================================
-export async function runAddwii1(task: Task): Promise<void> {
+export interface Addwii1Override {
+  areaPing?: number;
+  pm25?: number;
+  needQuiet?: boolean;
+  needVOC?: boolean;
+}
+
+export async function runAddwii1(
+  task: Task,
+  override?: Addwii1Override,
+): Promise<void> {
   const taskId = task.id;
   updateTask(taskId, { status: 'running', startedAt: nowIso() });
-  const reqs = { areaPing: 8, pm25: 18, needQuiet: true };
+  const reqs = {
+    areaPing: override?.areaPing ?? 8,
+    pm25: override?.pm25 ?? 18,
+    needQuiet: override?.needQuiet ?? true,
+    needVOC: override?.needVOC ?? false,
+  };
   let tokens = 0;
 
   await step(
@@ -316,18 +331,44 @@ export async function runAddwii2(task: Task): Promise<void> {
 // ============================================
 // addwii #3 — B2B 提案（20 坪 PM2.5+VOC, 20 萬預算）
 // ============================================
-export async function runAddwii3(task: Task): Promise<void> {
+export interface Addwii3Override {
+  areaPing?: number;
+  pm25?: number;
+  needVOC?: boolean;
+  needQuiet?: boolean;
+  budget?: number;
+  quantity?: number;
+}
+
+export async function runAddwii3(
+  task: Task,
+  override?: Addwii3Override,
+): Promise<void> {
   const taskId = task.id;
   updateTask(taskId, { status: 'running', startedAt: nowIso() });
   let tokens = 0;
 
-  const reqs = { areaPing: 20, pm25: 42, needVOC: true, needQuiet: false };
+  const reqs = {
+    areaPing: override?.areaPing ?? 20,
+    pm25: override?.pm25 ?? 42,
+    needVOC: override?.needVOC ?? true,
+    needQuiet: override?.needQuiet ?? false,
+  };
+  const qty = override?.quantity ?? 2;
+  const budget = override?.budget ?? 200_000;
 
-  await step(taskId, 'orchestrator', 'parse_requirements', '辦公室 20 坪 · PM2.5+VOC · 預算 200000', () => {
-    tool(taskId, 'orchestrator', 'parse_requirements', reqs, 70);
-    tokens += 70;
-    return 'VOC 要求 → 需 AW-800 或 AW-1200 系列';
-  }, 400);
+  await step(
+    taskId,
+    'orchestrator',
+    'parse_requirements',
+    `辦公室 ${reqs.areaPing} 坪 · 預算 ${budget.toLocaleString()}`,
+    () => {
+      tool(taskId, 'orchestrator', 'parse_requirements', { ...reqs, qty, budget }, 70);
+      tokens += 70;
+      return `${reqs.needVOC ? 'VOC 要求 → ' : ''}AW-800 / AW-1200 系列`;
+    },
+    400,
+  );
 
   const rec = recommendAddwii(reqs);
 
@@ -351,10 +392,10 @@ export async function runAddwii3(task: Task): Promise<void> {
     900,
   );
 
-  // 方案 A：2 台主推；方案 B：1 台主推 + 1 台備案（覆蓋更大）
+  // 方案 A：qty 台主推；方案 B：qty 台備案（若有備案）
   const planA: ProposalInput = {
     unitPriceTWD: rec.primary.priceTWD,
-    quantity: 2,
+    quantity: qty,
     discountPct: 8,
     taxRatePct: 5,
     inkCartridgePriceTWD: 0,
@@ -364,7 +405,7 @@ export async function runAddwii3(task: Task): Promise<void> {
   };
   const planB: ProposalInput = {
     unitPriceTWD: rec.alternative?.priceTWD ?? rec.primary.priceTWD,
-    quantity: 2,
+    quantity: qty,
     discountPct: 6,
     taxRatePct: 5,
     inkCartridgePriceTWD: 0,
@@ -399,7 +440,6 @@ export async function runAddwii3(task: Task): Promise<void> {
   );
 
   // 是否超預算
-  const budget = 200_000;
   const pickA = calcA.grandTotal <= budget;
 
   await step(
@@ -459,16 +499,29 @@ export async function runAddwii3(task: Task): Promise<void> {
 // ============================================
 // addwii #4 — 內容行銷自動化
 // ============================================
-export async function runAddwii4(task: Task): Promise<void> {
+export interface Addwii4Override {
+  topic?: string;
+  keywords?: string[];
+  targetLength?: number;
+  tone?: string;
+}
+
+export async function runAddwii4(
+  task: Task,
+  override?: Addwii4Override,
+): Promise<void> {
   const taskId = task.id;
   updateTask(taskId, { status: 'running', startedAt: nowIso() });
   let tokens = 0;
 
   const brief = {
-    topic: '嬰幼兒房空氣品質守護',
-    keywords: ['新生兒', 'PM2.5', '靜音睡眠'],
-    targetLength: 300,
-    tone: '溫暖、專業、家庭友善',
+    topic: override?.topic ?? '嬰幼兒房空氣品質守護',
+    keywords:
+      override?.keywords && override.keywords.length > 0
+        ? override.keywords
+        : ['新生兒', 'PM2.5', '靜音睡眠'],
+    targetLength: override?.targetLength ?? 300,
+    tone: override?.tone ?? '溫暖、專業、家庭友善',
   };
 
   await step(taskId, 'orchestrator', 'dispatch_brief', brief.topic, () => {
@@ -550,12 +603,19 @@ export async function runAddwii4(task: Task): Promise<void> {
 // ============================================
 // microjet A — 印表機及墨水匣客服機器人
 // ============================================
-export async function runMicrojetA(task: Task): Promise<void> {
+export interface MicrojetAOverride {
+  errorCode?: string;
+}
+
+export async function runMicrojetA(
+  task: Task,
+  override?: MicrojetAOverride,
+): Promise<void> {
   const taskId = task.id;
   updateTask(taskId, { status: 'running', startedAt: nowIso() });
   let tokens = 0;
 
-  const errorCode = 'E-043';
+  const errorCode = (override?.errorCode ?? 'E-043').toUpperCase();
   await step(taskId, 'orchestrator', 'parse_issue', `MJ-3200 錯誤 ${errorCode}`, () => {
     tool(taskId, 'orchestrator', 'parse_issue', { code: errorCode }, 60);
     tokens += 60;
@@ -801,7 +861,7 @@ export async function runMicrojetD(task: Task): Promise<void> {
 // ============================================
 // microjet E — PII 偵測與脫敏（recall ≥ 95%）
 // ============================================
-const MICROJET_TRANSCRIPTS = [
+export const MICROJET_DEFAULT_TRANSCRIPTS = [
   '客戶 陳雅婷 來電（0912-345-678），反映 MJ-3200 卡紙',
   '客訴人 林建宏 email: jianhong.lin@example.com，請寄送維修單',
   '黃志明 先生 住台北市大安區忠孝東路四段 100 號，要求到府維修',
@@ -810,10 +870,22 @@ const MICROJET_TRANSCRIPTS = [
   '一般客戶詢問耗材價格，無個資',
 ];
 
-export async function runMicrojetE(task: Task): Promise<void> {
+export interface MicrojetEOverride {
+  transcriptsText?: string;
+}
+
+export async function runMicrojetE(
+  task: Task,
+  override?: MicrojetEOverride,
+): Promise<void> {
   const taskId = task.id;
   updateTask(taskId, { status: 'running', startedAt: nowIso() });
   let tokens = 0;
+
+  const MICROJET_TRANSCRIPTS =
+    override?.transcriptsText && override.transcriptsText.trim().length > 0
+      ? override.transcriptsText.split('\n').filter((s) => s.trim().length > 0)
+      : MICROJET_DEFAULT_TRANSCRIPTS;
 
   await step(taskId, 'orchestrator', 'receive_transcripts', `${MICROJET_TRANSCRIPTS.length} 筆`, () => {
     tool(taskId, 'orchestrator', 'receive_transcripts', { n: MICROJET_TRANSCRIPTS.length }, 50);
@@ -828,7 +900,7 @@ export async function runMicrojetE(task: Task): Promise<void> {
   const allHits = results.flatMap((r) => r.hits);
   const stats = summarizePii(allHits);
   // 以每筆預估 2 項 PII 為基準推估 recall
-  const expected = 10;
+  const expected = Math.max(MICROJET_TRANSCRIPTS.length * 1.8, 1);
   const recall = estimatePiiRecall(allHits, expected);
 
   await step(

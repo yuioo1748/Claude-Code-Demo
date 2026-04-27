@@ -6,6 +6,8 @@ import type { Task, ToolCall } from '@/lib/types';
 import { TaskWorkflowDiagram } from './task-workflow-node';
 import { ToolCallLog } from './tool-call-log';
 import { ScenarioResultRenderer } from './scenario-results';
+import { ScoreCard } from './score-card';
+import { getScenario } from '@/lib/scenarios';
 import { MicrojetCForm } from './scenario-forms/microjet-C-form';
 import { Addwii5Form } from './scenario-forms/addwii-5-form';
 import { Addwii1Form } from './scenario-forms/addwii-1-form';
@@ -103,16 +105,21 @@ export function TaskLivePanel({ taskId }: { taskId: string }) {
 
   return (
     <div className="space-y-3">
-      {isAddwii1 && <Addwii1Form taskId={taskId} />}
-      {isAddwii3 && <Addwii3Form taskId={taskId} />}
-      {isAddwii4 && <Addwii4Form taskId={taskId} />}
-      {isAddwii5 && <Addwii5Form taskId={taskId} />}
-      {isMicrojetA && <MicrojetAForm taskId={taskId} />}
-      {isMicrojetC && <MicrojetCForm taskId={taskId} />}
-      {isMicrojetE && <MicrojetEForm taskId={taskId} />}
+      <div data-role="form-panel" className="space-y-3">
+        {isAddwii1 && <Addwii1Form taskId={taskId} />}
+        {isAddwii3 && <Addwii3Form taskId={taskId} />}
+        {isAddwii4 && <Addwii4Form taskId={taskId} />}
+        {isAddwii5 && <Addwii5Form taskId={taskId} />}
+        {isMicrojetA && <MicrojetAForm taskId={taskId} />}
+        {isMicrojetC && <MicrojetCForm taskId={taskId} />}
+        {isMicrojetE && <MicrojetEForm taskId={taskId} />}
+      </div>
 
       {/* Run 控制列 */}
-      <section className="rounded-lg border border-zinc-800 bg-zinc-900/40 px-4 py-3 flex items-center gap-3">
+      <section
+        data-role="run-button"
+        className="rounded-lg border border-zinc-800 bg-zinc-900/40 px-4 py-3 flex items-center gap-3"
+      >
         {!hasCustomForm && (
           <button
             onClick={onRun}
@@ -188,7 +195,7 @@ export function TaskLivePanel({ taskId }: { taskId: string }) {
       </section>
 
       {/* 工具呼叫 log */}
-      <div className="min-h-[320px]">
+      <div data-role="toolcall-log" className="min-h-[320px]">
         <ToolCallLog calls={state.toolCalls} />
       </div>
 
@@ -199,6 +206,13 @@ export function TaskLivePanel({ taskId }: { taskId: string }) {
           result={task.result}
         />
       ) : null}
+
+      {/* 自測分數卡（live 依 task 計算） */}
+      {task && (() => {
+        const scenario = getScenario(task.scenarioId);
+        if (!scenario) return null;
+        return <ScoreCard scenario={scenario} task={task} />;
+      })()}
     </div>
   );
 }

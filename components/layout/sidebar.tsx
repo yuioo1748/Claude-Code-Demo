@@ -8,6 +8,7 @@ import {
   Lock,
   Activity,
   Cpu,
+  Target,
 } from 'lucide-react';
 import { SYSTEM_STATUS } from '@/lib/mock-data';
 import { ColdHotIndicator } from '@/components/cold-hot-indicator';
@@ -18,6 +19,7 @@ const NAV = [
   { href: '/dashboard', label: '主控台', icon: LayoutDashboard },
   { href: '/clients/addwii', label: 'addwii（5 題）', icon: Building2 },
   { href: '/clients/microjet', label: 'microjet（5 場景）', icon: Building2 },
+  { href: '/scorecard', label: '自測分數卡', icon: Target },
   { href: '/approvals', label: '核准中心', icon: FileCheck2, badge: 'critical' },
   { href: '/audit', label: '稽核日誌', icon: ScrollText },
   { href: '/security', label: '離線資安模組', icon: Shield },

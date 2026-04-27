@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { AlertOctagon, ArrowRight, CheckCircle2, Clock, Loader2 } from 'lucide-react';
+import { AlertOctagon, ArrowRight, CheckCircle2, Clock, Loader2, Target } from 'lucide-react';
 import type { ClientId, Scenario, Task } from '@/lib/types';
 import { getScenariosByClient } from '@/lib/scenarios';
 import { listTasks } from '@/lib/store';
 import { getAgent } from '@/lib/agents';
+import { scoreScenario } from '@/lib/scorecard';
 import { cn } from '@/lib/utils';
 
 function statusOf(s: Scenario, tasks: Task[]): {
@@ -47,21 +48,44 @@ export function ScenarioList({ clientId }: { clientId: ClientId }) {
   const scenarios = getScenariosByClient(clientId);
   const tasks = listTasks();
   const totalPoints = scenarios.reduce((s, x) => s + x.points, 0);
+  const scores = scenarios.map((s) =>
+    scoreScenario(s, tasks.find((t) => t.scenarioId === s.id)),
+  );
+  const selfScore = scores.reduce((a, b) => a + b.score, 0);
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3 text-[11px] font-mono text-zinc-500">
+      <div className="flex items-center gap-3 text-[11px] font-mono text-zinc-500 flex-wrap">
         <span>client: <span className="text-zinc-200">{clientId}</span></span>
         <span>·</span>
         <span>scenarios: <span className="text-zinc-200">{scenarios.length}</span></span>
         <span>·</span>
         <span>total points: <span className="text-zinc-200">{totalPoints}</span></span>
+        <span>·</span>
+        <span className="inline-flex items-center gap-1">
+          <Target className="w-3 h-3 text-emerald-400" />
+          自測總分：
+          <span
+            className={cn(
+              'font-bold tabular-nums',
+              selfScore === totalPoints
+                ? 'text-emerald-300'
+                : selfScore >= totalPoints * 0.7
+                  ? 'text-amber-300'
+                  : 'text-rose-300',
+            )}
+          >
+            {selfScore}/{totalPoints}
+          </span>
+        </span>
       </div>
 
       <div className="grid gap-3">
-        {scenarios.map((s) => {
+        {scenarios.map((s, i) => {
           const st = statusOf(s, tasks);
           const Icon = st.Icon;
+          const sc = scores[i];
+          const scPct = sc.maxScore ? sc.score / sc.maxScore : 0;
           return (
             <Link
               key={s.id}
@@ -134,6 +158,35 @@ export function ScenarioList({ clientId }: { clientId: ClientId }) {
                     />
                     {st.label}
                   </div>
+                  {sc.taskExecuted && (
+                    <div className="flex items-center gap-1.5 text-[10px] font-mono">
+                      <Target
+                        className={cn(
+                          'w-3 h-3',
+                          scPct === 1
+                            ? 'text-emerald-400'
+                            : scPct >= 0.7
+                              ? 'text-amber-400'
+                              : 'text-rose-400',
+                        )}
+                      />
+                      <span
+                        className={cn(
+                          'font-bold tabular-nums',
+                          scPct === 1
+                            ? 'text-emerald-300'
+                            : scPct >= 0.7
+                              ? 'text-amber-300'
+                              : 'text-rose-300',
+                        )}
+                      >
+                        {sc.score}/{sc.maxScore}
+                      </span>
+                      <span className="text-zinc-500">
+                        ({sc.passedCount}/{sc.totalCount})
+                      </span>
+                    </div>
+                  )}
                   <ArrowRight className="w-4 h-4 text-zinc-600 group-hover:text-zinc-300 transition-colors" />
                 </div>
               </div>

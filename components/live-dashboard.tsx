@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { RefreshCw, Pause, Play } from 'lucide-react';
+import { RunAllButton } from './run-all-button';
+import { ResetButton } from './reset-button';
 import type { ApprovalRequest, Task, ToolCall } from '@/lib/types';
 import { deriveAgents } from '@/lib/agent-status';
 import { AgentGrid } from './agent-grid';
@@ -66,7 +68,10 @@ export function LiveDashboard({
   return (
     <>
       {/* Live toolbar */}
-      <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-500">
+      <div
+        data-role="polling-toolbar"
+        className="flex items-center gap-2 text-[11px] font-mono text-zinc-500"
+      >
         <RefreshCw
           className={cn(
             'w-3 h-3 text-emerald-400',
@@ -103,6 +108,8 @@ export function LiveDashboard({
         >
           <RefreshCw className="w-3 h-3" /> Refresh now
         </button>
+        <RunAllButton label="一鍵跑全部 10 題" className="ml-2 text-[11px] py-0.5 px-2" />
+        <ResetButton label="重置" className="text-[11px] py-0.5 px-2" />
       </div>
 
       <AgentGrid agents={agents} />

@@ -57,3 +57,79 @@ html, body {
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+/* ================================================
+ * Print / PDF 匯出專用樣式
+ * 保留深色主題呈現（驗收截圖要求）+ 去掉互動 UI。
+ * 使用者按「匯出 PDF」→ window.print() → 列印對話框另存為 PDF。
+ * ================================================ */
+@media print {
+  /* 強制保留顏色（深色背景、彩色徽章），不要被瀏覽器轉灰 */
+  html, body, * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  /* 頁面大小 */
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  /* 隱藏互動元件：sidebar、top header 右側狀態、Run 按鈕、polling toolbar */
+  .no-print,
+  aside,
+  .no-print-input,
+  [data-role="polling-toolbar"],
+  [data-role="run-button"],
+  [data-role="approval-action"],
+  [data-role="form-panel"],
+  [data-role="toolcall-log"] {
+    display: none !important;
+  }
+
+  /* 主區塊展開：取消 overflow/height 限制，讓內容自然分頁 */
+  html, body {
+    background: #0a0a0a !important;
+    color: #ededed !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+  body {
+    display: block !important;
+  }
+  .flex-1, main {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  /* 防止大區塊被硬切 */
+  section, article {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  h1, h2, h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* 停止動畫（print 時別讓 spinner 一直旋轉造成 frame 問題） */
+  .animate-spin,
+  .animate-ping,
+  .animate-ping-slow,
+  .animate-pulse,
+  .animate-pulse-soft,
+  .animate-blink {
+    animation: none !important;
+  }
+
+  /* Header 換成「驗收文件」樣式 */
+  [data-role="print-only-header"] {
+    display: block !important;
+  }
+}
+
+/* 預設 print-only-header 在螢幕上隱藏 */
+[data-role="print-only-header"] { display: none; }

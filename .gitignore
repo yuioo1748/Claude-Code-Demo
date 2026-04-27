@@ -24,6 +24,10 @@
 .DS_Store
 *.pem
 
+# docx 產生時的暫存解壓縮目錄
+/docs/_inspect/
+/docs/_preview/
+
 # debug
 npm-debug.log*
 yarn-debug.log*

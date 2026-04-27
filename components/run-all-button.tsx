@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { PlayCircle, Loader2, CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -31,6 +32,7 @@ export function RunAllButton({
   const [total, setTotal] = useState(0);
   const [doneCount, setDoneCount] = useState(0);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     return () => {
@@ -52,6 +54,9 @@ export function RunAllButton({
         if (done === mine.length && mine.length > 0) {
           setPhase('done');
           if (pollRef.current) clearInterval(pollRef.current);
+          // 觸發 server component 重新拉資料（/scorecard 是 server-rendered，
+          // 沒這行的話分數不會更新）
+          router.refresh();
           setTimeout(() => setPhase('idle'), 3000);
         }
       } catch {

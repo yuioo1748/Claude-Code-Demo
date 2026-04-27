@@ -349,7 +349,7 @@ async function runMicrojetC(task: Task, override?: Partial<ProposalInput>): Prom
     'parse_requirements',
     'MJ-3200 × 15 · 折扣 12% · 預算評估',
     () => {
-      tool(taskId, 'orchestrator', 'parse_requirements', input, 72);
+      tool(taskId, 'orchestrator', 'parse_requirements', { ...input }, 72);
       return `單價 ${fmtTWD(input.unitPriceTWD)} × ${input.quantity} → 下一步 proposal_writer`;
     },
     400,
@@ -367,7 +367,7 @@ async function runMicrojetC(task: Task, override?: Partial<ProposalInput>): Prom
         taskId,
         'proposal_writer',
         'calc_pricing',
-        input,
+        { ...input },
         88,
         {
           gross: calcResult.grossUntaxed,

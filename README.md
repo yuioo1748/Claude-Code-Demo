@@ -1,4 +1,6 @@
 # 凌策 · AI Agent 監管中心（lingce-web）
+線上 demo：https://claude-code-demo-tawny.vercel.app/clients/addwii
+
 
 針對「凌策公司 AI 領導人擂台大賽」打造的多 Agent 協作監管 Dashboard，覆蓋 addwii（5 題）與 microjet（5 場景）兩家客戶的驗收題。
 
